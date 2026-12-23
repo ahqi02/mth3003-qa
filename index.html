@@ -325,6 +325,13 @@
     }
     let upvotedIds = new Set();
     let upvotedReplyIds = new Set();
+
+    let myReplyIds = new Set(JSON.parse(localStorage.getItem("mth3003_my_replies") || "[]"));
+    function markReplyAsMine(rId) {
+      myReplyIds.add(String(rId));
+      localStorage.setItem("mth3003_my_replies", JSON.stringify([...myReplyIds]));
+    }
+    
     let questions = [];
 
     const MOTIVATION_QUOTES = [
@@ -486,6 +493,7 @@
         attachment: filePayload ? { name: filePayload.name, url: null } : null
       };
       q.replies.push(reply);
+      markReplyAsMine(reply.id);
       delete replyFiles[qId];
       delete replyFileObjs[qId];
       showToast(`Peer reply posted on "${q.title}".`, "success");
@@ -678,7 +686,7 @@
                         <i class="fa-${upvotedReplyIds.has(r.id) ? "solid" : "regular"} fa-thumbs-up"></i>
                         <span>${Number(r.upvotes) || 0}</span>
                       </button>
-                      ${!isEditing ? `<button onclick="startEditReply(${q.id}, ${r.id})" class="text-teal-700 hover:text-teal-900 font-semibold text-xs">Edit</button>` : ""}
+                      ${!isEditing && (isInstructor || myReplyIds.has(String(r.id))) ? `<button onclick="startEditReply(${q.id}, ${r.id})" class="text-teal-700 hover:text-teal-900 font-semibold text-xs">Edit</button>` : ""}
                       ${isInstructor ? `<button onclick="deleteReply(${q.id}, ${r.id})" title="Delete peer reply" class="text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition"><i class="fa-regular fa-trash-can text-xs"></i></button>` : ""}
                     </div>
                   </div>
