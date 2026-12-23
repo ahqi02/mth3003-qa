@@ -646,7 +646,7 @@
           ${renderAttachment(q.attachment)}
 
           ${q.feedback ? `
-            <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
+            <div class="-mx-2 sm:mx-0 bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-2xl p-3 sm:p-5 space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="font-bold text-emerald-900 flex items-center gap-1.5">
                   <i class="fa-solid fa-circle-check text-emerald-600"></i> Official Instructor Feedback
@@ -658,9 +658,9 @@
           ` : ""}
 
           ${isInstructor ? `
-            <form onsubmit="saveFeedback(event, ${q.id})" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+            <form onsubmit="saveFeedback(event, ${q.id})" class="-mx-2 sm:mx-0 bg-amber-50/90 border border-amber-200 rounded-2xl p-3 sm:p-5 space-y-2.5">
               <label class="block text-xs font-bold text-amber-900"><i class="fa-solid fa-pen-to-square mr-1"></i>Post / Update Official Feedback</label>
-              <textarea id="feedback-text-${q.id}" rows="2" required class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="Write clear feedback for the student...">${q.feedback ? escapeHtml(q.feedback.text) : ""}</textarea>
+              <textarea id="feedback-text-${q.id}" rows="4" required class="w-full border border-amber-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="Write clear feedback for the student...">${q.feedback ? escapeHtml(q.feedback.text) : ""}</textarea>
               <div class="flex justify-end">
                 <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
                   ${q.feedback ? "Update Feedback" : "Publish Feedback"}
