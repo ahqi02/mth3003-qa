@@ -488,7 +488,7 @@
       q.replies.push(reply);
       delete replyFiles[qId];
       delete replyFileObjs[qId];
-      showToast(`Email sent to Instructor: New peer reply on "${q.title}".`, "email");
+      showToast(`Peer reply posted on "${q.title}".`, "success");
       updateStats();
       renderFeed();
       await sendToSheet({ action: "addReply", qId, reply, file: filePayload });
