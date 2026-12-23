@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTH3003 Q&amp;A Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #f4f7f6;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.12) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(15, 118, 110, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: #0f172a;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+    .card-lift {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -12px rgba(15, 118, 110, 0.14);
+    }
+    .toast-enter { animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes toastIn {
+      from { transform: translateY(20px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-pop { animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-200/70 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-700 to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-teal-900/20">
+          <i class="fa-solid fa-chart-simple text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 leading-none">MTH3003 Q&amp;A Hub</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="askBtn" class="bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-800 hover:to-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-md shadow-teal-800/20 transition transform active:scale-95 flex items-center gap-2">
+          <i class="fa-solid fa-plus text-emerald-200"></i>
+          <span>Ask a Question</span>
+        </button>
+        <button id="instructorBtn" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+          <i id="instructorIcon" class="fa-solid fa-lock text-teal-700 text-xs"></i>
+          <span id="instructorBtnText">Instructor</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Instructor Mode Banner -->
+  <div id="instructorBanner" class="hidden bg-gradient-to-r from-amber-500 via-amber-400 to-orange-400 text-amber-950 px-4 py-2 text-xs sm:text-sm font-medium text-center shadow-inner">
+    <i class="fa-solid fa-shield-halved mr-1.5"></i>
+    <strong>Instructor Mode Active</strong> — Post official feedback to verify solutions. Students who left an email are notified automatically.
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- Left Sidebar -->
+    <aside class="lg:col-span-3 space-y-5">
+      <div class="rounded-3xl p-5 bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-800 text-white shadow-xl shadow-teal-900/15 relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-emerald-400/20 blur-2xl"></div>
+        <div class="relative z-10 space-y-3">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-white/15 backdrop-blur px-2.5 py-1 rounded-full text-emerald-200">
+            <i class="fa-solid fa-shield-heart"></i> Safe Space
+          </span>
+          <h2 class="font-bold text-lg leading-snug">Too shy to ask in class?</h2>
+          <p class="text-xs text-teal-100/90 leading-relaxed">
+            Post anonymously anytime, share your Excel/SPSS outputs or notes, and learn together with your MTH3003 tutorial group.
+          </p>
+          <div class="pt-3 border-t border-white/15 flex items-center justify-between text-[11px]">
+            <span class="text-teal-200">Instructor Alerts</span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Email ON
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-4 shadow-sm border border-slate-200/70">
+        <div class="flex items-center justify-between px-2 mb-3">
+          <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider">Tutorials</h3>
+          <span class="text-[11px] text-slate-400 font-medium">Filter</span>
+        </div>
+        <div id="categoryList" class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></div>
+      </div>
+    </aside>
+
+    <!-- Main Feed -->
+    <section class="lg:col-span-9 space-y-5">
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="glass rounded-2xl p-4 shadow-sm border border-slate-200/70 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <div>
+            <p id="statTotal" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-none">0</p>
+            <p class="text-[11px] font-medium text-slate-500 mt-1">Questions</p>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-4 shadow-sm border border-slate-200/70 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <p id="statVerified" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-none">0</p>
+            <p class="text-[11px] font-medium text-slate-500 mt-1">Verified</p>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-4 shadow-sm border border-slate-200/70 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <p id="statReplies" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-none">0</p>
+            <p class="text-[11px] font-medium text-slate-500 mt-1">Peer Replies</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-3 shadow-sm border border-slate-200/70 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="searchInput" type="text" placeholder="Search topics, ANOVA, p-value, replies..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50/80 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition" />
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl shrink-0">
+          <button onclick="setSort('newest')" id="sort-newest" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Newest</button>
+          <button onclick="setSort('upvotes')" id="sort-upvotes" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Top</button>
+          <button onclick="setSort('unanswered')" id="sort-unanswered" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Needs Help</button>
+        </div>
+      </div>
+
+      <div id="questionFeed" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Ask Question Modal -->
+  <div id="askModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-pop bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto border border-slate-100">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-xl text-slate-900">Ask a Question</h3>
+          <p class="text-xs text-slate-500 mt-0.5">MTH3003 classmates &amp; instructor are here to help.</p>
+        </div>
+        <button id="closeAskModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="askForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Tutorial Category</label>
+          <select id="qCategory" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Question Title</label>
+          <input id="qTitle" required type="text" placeholder="e.g., How do I interpret a post-hoc Tukey test?" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Details</label>
+          <textarea id="qBody" required rows="4" placeholder="Describe what you tried or which step is confusing..." class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Attach Notes / Output (Optional)</label>
+          <label class="flex items-center justify-center gap-2.5 w-full border-2 border-dashed border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 rounded-2xl px-4 py-3.5 cursor-pointer transition">
+            <i class="fa-solid fa-cloud-arrow-up text-teal-600 text-lg"></i>
+            <span id="qFileLabel" class="text-xs font-medium text-slate-600">Click to attach PDF, Excel, CSV, or image</span>
+            <input id="qFile" type="file" class="hidden" accept=".pdf,.doc,.docx,.xlsx,.csv,.png,.jpg,.jpeg" />
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <label class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+            <input id="qAnon" type="checkbox" checked class="w-4 h-4 rounded accent-teal-700" />
+            <span>Post anonymously</span>
+          </label>
+          <input id="qAuthor" type="text" placeholder="Your name (if shown)" class="border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm disabled:opacity-50" disabled />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Your Email (Optional &amp; Private)</label>
+          <input id="qEmail" type="email" placeholder="Notify me when the instructor replies" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" />
+          <p class="text-[11px] text-slate-400 mt-1.5"><i class="fa-solid fa-lock mr-1"></i>Kept strictly private. Instructor is alerted automatically on new posts.</p>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" id="cancelAskBtn" class="px-4 py-2.5 text-sm font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-800 hover:to-emerald-700 text-white shadow-md shadow-teal-800/20 transition">Post Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Instructor Passcode Modal -->
+  <div id="passcodeModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-pop bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-100">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h3 class="font-extrabold text-lg text-slate-900">Instructor Access</h3>
+        </div>
+        <button id="closePasscodeModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Enter the instructor passcode to unlock official feedback tools.
+      </p>
+      <form id="passcodeForm" class="space-y-3">
+        <input id="passcodeInput" type="password" required placeholder="Enter passcode" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" />
+        <p id="passcodeError" class="hidden text-xs text-rose-600 font-semibold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Incorrect passcode. Try again.</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelPasscodeBtn" class="px-4 py-2 text-sm font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-teal-800 hover:bg-teal-900 text-white shadow-sm">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Motivation Pop-up Modal -->
+  <div id="motivationModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-pop bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 sm:p-7 text-center space-y-4 border border-slate-100">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-teal-100 to-emerald-100 text-teal-700 flex items-center justify-center text-2xl shadow-sm">
+        <i class="fa-solid fa-sparkles"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="font-extrabold text-xl text-slate-900">Question Submitted!</h3>
+        <p id="motivationText" class="text-sm text-slate-600 leading-relaxed italic"></p>
+      </div>
+      <button id="closeMotivationBtn" class="w-full py-2.5 text-sm font-bold rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-800 hover:to-emerald-700 text-white shadow-md shadow-teal-800/20 transition">
+        Got it, thanks!
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <script>
+    let instructorPasscode = "";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwnAhC6_dbX3Tp-i9ylSppgFsGRgrUAgHTBDKNgqP0UX6JQGlWQqIUS3wzm86B_NBO7-w/exec";
+    const CATEGORIES = [
+      "All",
+      "Tutorial 1", "Tutorial 2", "Tutorial 3", "Tutorial 4", "Tutorial 5",
+      "Tutorial 6", "Tutorial 7", "Tutorial 8", "Tutorial 9", "Tutorial 10",
+      "Others"
+    ];
+
+    let isInstructor = false;
+    let activeCategory = "All";
+    let searchQuery = "";
+    let sortBy = "newest";
+    let editingReply = null;
+    let replyFiles = {};
+    let replyFileObjs = {};
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = reader.result.split(",")[1];
+          resolve({ name: file.name, mimeType: file.type || "application/octet-stream", data: base64 });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAttachment(att) {
+      if (!att) return "";
+      const name = typeof att === "string" ? att : att.name;
+      const url = typeof att === "object" && att.url ? att.url : null;
+      const isImage = /\.(png|jpe?g|gif|webp)$/i.test(name);
+      const isPdf = /\.pdf$/i.test(name);
+
+      if (!url) {
+        return `<div class="inline-flex items-center gap-2 bg-slate-100/80 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-700"><i class="fa-solid fa-paperclip text-teal-600"></i> ${escapeHtml(name)}</div>`;
+      }
+
+      const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+      const fileId = fileIdMatch ? fileIdMatch[1] : null;
+      const previewUrl = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : url;
+      const directImgUrl = fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000` : url;
+
+      let previewHtml = "";
+      if (isImage) {
+        previewHtml = `<div class="mt-2 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 max-w-md"><img src="${directImgUrl}" alt="${escapeHtml(name)}" referrerpolicy="no-referrer" class="w-full h-auto max-h-80 object-contain cursor-pointer" onclick="window.open('${url}','_blank')" onerror="this.onerror=null;this.parentElement.innerHTML='<iframe src=\'${previewUrl}\' class=\'w-full h-72 border-0\' allow=\'autoplay\'></iframe>';" /></div>`;
+      } else if (isPdf) {
+        previewHtml = `<div class="mt-2 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 w-full max-w-xl"><iframe src="${previewUrl}" class="w-full h-72 border-0" allow="autoplay"></iframe></div>`;
+      }
+
+      return `
+        <div class="space-y-1">
+          <a href="${url}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-teal-800 transition">
+            <i class="fa-solid fa-paperclip text-teal-600"></i> ${escapeHtml(name)} <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70"></i>
+          </a>
+          ${previewHtml}
+        </div>`;
+    }
+    let upvotedIds = new Set();
+    let upvotedReplyIds = new Set();
+    let questions = [];
+
+    const MOTIVATION_QUOTES = [
+      "Every great statistician started by asking questions. Keep going!",
+      "Confusion is just the first step toward understanding. You've got this!",
+      "Small steps every day lead to big breakthroughs in MTH3003.",
+      "Asking for help is a sign of strength, not weakness. Proud of you!",
+      "You're one question closer to mastering this topic.",
+      "Mistakes and doubts are how our brains grow. Keep pushing forward!",
+      "Take a deep breath — you're doing better than you think.",
+      "Curiosity is your superpower. Never stop asking why!",
+      "Progress, not perfection. Every problem you tackle builds confidence.",
+      "Statistics can be tricky, but your persistence is stronger!"
+    ];
+
+    function showMotivationPopup() {
+      const msg = MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
+      document.getElementById("motivationText").textContent = `"${msg}"`;
+      document.getElementById("motivationModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeMotivationBtn").onclick = () => {
+      document.getElementById("motivationModal").classList.add("hidden");
+    };
+
+    function nowTimestamp() {
+      return new Date().toLocaleString("en-US", {
+        month: "short", day: "numeric", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const styles = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-700 text-white border-emerald-500",
+        email: "bg-slate-900 text-emerald-300 border-emerald-500/60"
+      };
+      const icons = {
+        info: "fa-circle-info text-sky-300",
+        success: "fa-circle-check text-emerald-200",
+        email: "fa-paper-plane text-emerald-400"
+      };
+      el.className = `toast-enter pointer-events-auto border px-4 py-3.5 rounded-2xl shadow-xl text-xs font-medium flex items-start gap-3 ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm"></i><span class="leading-relaxed">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function loadQuestionsFromSheet() {
+      try {
+        const res = await fetch(API_URL);
+        questions = await res.json();
+      } catch (err) {
+        showToast("Could not load questions from Google Sheet. Check Apps Script deployment permissions (Anyone).", "info");
+      }
+      updateStats();
+      renderCategories();
+      setSort("newest");
+    }
+
+    async function sendToSheet(payload) {
+      try {
+        await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+      } catch (err) {
+        showToast("Failed to sync with Google Sheet.", "info");
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("statTotal").textContent = questions.length;
+      document.getElementById("statVerified").textContent = questions.filter(q => q.feedback).length;
+      document.getElementById("statReplies").textContent = questions.reduce((sum, q) => sum + (q.replies ? q.replies.length : 0), 0);
+    }
+
+    function setSort(mode) {
+      sortBy = mode;
+      document.querySelectorAll(".sort-btn").forEach(btn => {
+        btn.className = "sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900";
+      });
+      const active = document.getElementById(`sort-${mode}`);
+      if (active) active.className = "sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-teal-800 shadow-sm";
+      renderFeed();
+    }
+
+    function renderCategories() {
+      const list = document.getElementById("categoryList");
+      const select = document.getElementById("qCategory");
+      list.innerHTML = CATEGORIES.map(cat => {
+        const count = cat === "All" ? questions.length : questions.filter(q => q.category === cat).length;
+        const active = activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat}')" class="whitespace-nowrap lg:w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm transition ${active ? "bg-teal-800 text-white font-semibold shadow-sm" : "text-slate-600 hover:bg-white/80 hover:text-teal-800"}">
+            <span>${cat}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${active ? "bg-white/20 text-emerald-100" : "bg-slate-200/70 text-slate-500"}">${count}</span>
+          </button>`;
+      }).join("");
+      select.innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderFeed();
+    }
+
+    async function toggleUpvote(id) {
+      const q = questions.find(x => x.id === id);
+      if (!q) return;
+      const already = upvotedIds.has(id);
+      const delta = already ? -1 : 1;
+      q.upvotes += delta;
+      if (already) upvotedIds.delete(id); else upvotedIds.add(id);
+      renderFeed();
+      await sendToSheet({ action: "upvote", qId: id, delta });
+    }
+
+    function handleReplyFile(qId, input) {
+      const file = input.files && input.files[0];
+      if (file) { replyFiles[qId] = file.name; replyFileObjs[qId] = file; renderFeed(); }
+    }
+
+    function clearReplyFile(qId) {
+      delete replyFiles[qId];
+      delete replyFileObjs[qId];
+      renderFeed();
+    }
+
+    async function addReply(event, qId) {
+      event.preventDefault();
+      const q = questions.find(x => x.id === qId);
+      const textEl = document.getElementById(`reply-text-${qId}`);
+      const anonEl = document.getElementById(`reply-anon-${qId}`);
+      const authorEl = document.getElementById(`reply-author-${qId}`);
+      const text = textEl.value.trim();
+      if (!text || !q) return;
+
+      let filePayload = null;
+      if (replyFileObjs[qId]) {
+        showToast("Uploading attachment to Google Drive...", "info");
+        filePayload = await readFileAsBase64(replyFileObjs[qId]);
+      }
+
+      const reply = {
+        id: Date.now(),
+        author: anonEl.checked ? "Anonymous Student" : ((authorEl && authorEl.value.trim()) || "Classmate"),
+        text,
+        createdAt: nowTimestamp(),
+        editedAt: null,
+        upvotes: 0,
+        attachment: filePayload ? { name: filePayload.name, url: null } : null
+      };
+      q.replies.push(reply);
+      delete replyFiles[qId];
+      delete replyFileObjs[qId];
+      showToast(`Email sent to Instructor: New peer reply on "${q.title}".`, "email");
+      updateStats();
+      renderFeed();
+      await sendToSheet({ action: "addReply", qId, reply, file: filePayload });
+      if (filePayload) setTimeout(loadQuestionsFromSheet, 1800);
+    }
+
+    function startEditReply(qId, rId) { editingReply = { qId, rId }; renderFeed(); }
+    function cancelEditReply() { editingReply = null; renderFeed(); }
+
+    async function saveEditReply(qId, rId) {
+      const q = questions.find(x => x.id === qId);
+      const r = q && q.replies.find(x => x.id === rId);
+      const val = document.getElementById(`edit-reply-${rId}`).value.trim();
+      if (r && val) {
+        r.text = val;
+        r.editedAt = nowTimestamp();
+        editingReply = null;
+        showToast("Reply updated successfully.", "success");
+        renderFeed();
+        await sendToSheet({ action: "editReply", qId, rId, text: val, editedAt: r.editedAt });
+      }
+    }
+
+    async function saveFeedback(event, qId) {
+      event.preventDefault();
+      const q = questions.find(x => x.id === qId);
+      const text = document.getElementById(`feedback-text-${qId}`).value.trim();
+      if (!q || !text) return;
+
+      const wasExisting = !!q.feedback;
+      q.feedback = {
+        text,
+        updatedAt: wasExisting ? q.feedback.updatedAt : nowTimestamp(),
+        editedAt: wasExisting ? nowTimestamp() : null
+      };
+      showToast(
+        q.hasEmail ? "Feedback published & student notified by email." : "Feedback published on the board.",
+        q.hasEmail ? "email" : "success"
+      );
+      updateStats();
+      renderFeed();
+      await sendToSheet({ action: "saveFeedback", qId, passcode: instructorPasscode, feedback: q.feedback });
+    }
+
+    async function deleteQuestion(qId) {
+      if (!isInstructor) return;
+      if (!confirm("Delete this question permanently? This will also remove it from Google Sheets.")) return;
+      questions = questions.filter(x => x.id !== qId);
+      upvotedIds.delete(qId);
+      updateStats();
+      renderCategories();
+      renderFeed();
+      showToast("Question deleted.", "success");
+      await sendToSheet({ action: "deleteQuestion", qId, passcode: instructorPasscode });
+    }
+
+    async function deleteReply(qId, rId) {
+      if (!isInstructor) return;
+      if (!confirm("Delete this peer reply permanently?")) return;
+      const q = questions.find(x => x.id === qId);
+      if (!q) return;
+      q.replies = (q.replies || []).filter(r => r.id !== rId);
+      upvotedReplyIds.delete(rId);
+      updateStats();
+      renderFeed();
+      showToast("Peer reply deleted.", "success");
+      await sendToSheet({ action: "deleteReply", qId, rId, passcode: instructorPasscode });
+    }
+
+    async function toggleReplyUpvote(qId, rId) {
+      const q = questions.find(x => x.id === qId);
+      const r = q && (q.replies || []).find(x => x.id === rId);
+      if (!r) return;
+      const already = upvotedReplyIds.has(rId);
+      const delta = already ? -1 : 1;
+      r.upvotes = Math.max(0, (Number(r.upvotes) || 0) + delta);
+      if (already) upvotedReplyIds.delete(rId); else upvotedReplyIds.add(rId);
+      renderFeed();
+      await sendToSheet({ action: "upvoteReply", qId, rId, delta });
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById("questionFeed");
+      let filtered = questions.filter(q => {
+        const matchCat = activeCategory === "All" || q.category === activeCategory;
+        const term = searchQuery.toLowerCase();
+        const matchSearch = !term ||
+          q.title.toLowerCase().includes(term) ||
+          q.body.toLowerCase().includes(term) ||
+          q.category.toLowerCase().includes(term) ||
+          (q.replies || []).some(r => r.text.toLowerCase().includes(term));
+        const matchSort = sortBy !== "unanswered" || !q.feedback;
+        return matchCat && matchSearch && matchSort;
+      });
+
+      filtered = sortBy === "upvotes"
+        ? [...filtered].sort((a, b) => b.upvotes - a.upvotes)
+        : [...filtered].sort((a, b) => b.id - a.id);
+
+      if (!filtered.length) {
+        feed.innerHTML = `
+          <div class="glass rounded-3xl p-12 text-center border border-slate-200/70 space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-xl">
+              <i class="fa-regular fa-face-smile"></i>
+            </div>
+            <p class="font-bold text-slate-700">No questions here yet</p>
+            <p class="text-xs text-slate-500">Be the first to start a discussion in MTH3003!</p>
+          </div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(q => {
+        const isUpvoted = upvotedIds.has(q.id);
+        const replies = q.replies || [];
+        return `
+        <article class="glass card-lift rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                <span class="bg-teal-100/80 text-teal-800 px-2.5 py-1 rounded-full">${escapeHtml(q.category)}</span>
+                ${q.feedback
+                  ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full inline-flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Verified</span>`
+                  : `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full inline-flex items-center gap-1"><i class="fa-regular fa-clock"></i> Open</span>`
+                }
+                <span class="text-slate-400 font-medium">${escapeHtml(q.author)} • ${escapeHtml(q.createdAt)}</span>
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">${escapeHtml(q.title)}</h3>
+            </div>
+            <div class="shrink-0 flex items-start gap-2">
+              <button onclick="toggleUpvote(${q.id})" class="flex flex-col items-center justify-center min-w-[52px] py-2 px-2 rounded-2xl border text-xs font-bold transition ${isUpvoted ? "bg-teal-700 text-white border-teal-700 shadow-md shadow-teal-800/20" : "bg-white text-slate-600 border-slate-200 hover:border-teal-400 hover:text-teal-700"}">
+                <i class="fa-${isUpvoted ? "solid" : "regular"} fa-thumbs-up text-sm mb-0.5"></i>
+                <span>${q.upvotes}</span>
+              </button>
+              ${isInstructor ? `
+                <button onclick="deleteQuestion(${q.id})" title="Delete question" class="flex items-center justify-center w-9 h-9 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition">
+                  <i class="fa-regular fa-trash-can text-sm"></i>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(q.body)}</p>
+
+          ${renderAttachment(q.attachment)}
+
+          ${q.feedback ? `
+            <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-emerald-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> Official Instructor Feedback
+                </span>
+                <span class="text-emerald-700/80 font-medium">${escapeHtml(q.feedback.updatedAt)}${q.feedback.editedAt ? ` (edited ${escapeHtml(q.feedback.editedAt)})` : ""}</span>
+              </div>
+              <p class="text-sm text-emerald-950 leading-relaxed">${escapeHtml(q.feedback.text)}</p>
+            </div>
+          ` : ""}
+
+          ${isInstructor ? `
+            <form onsubmit="saveFeedback(event, ${q.id})" class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+              <label class="block text-xs font-bold text-amber-900"><i class="fa-solid fa-pen-to-square mr-1"></i>Post / Update Official Feedback</label>
+              <textarea id="feedback-text-${q.id}" rows="2" required class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="Write clear feedback for the student...">${q.feedback ? escapeHtml(q.feedback.text) : ""}</textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
+                  ${q.feedback ? "Update Feedback" : "Publish Feedback"}
+                </button>
+              </div>
+            </form>
+          ` : ""}
+
+          <div class="pt-4 border-t border-slate-200/70 space-y-3">
+            <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peer Discussion (${replies.length})</h4>
+
+            ${replies.map(r => {
+              const isEditing = editingReply && editingReply.qId === q.id && editingReply.rId === r.id;
+              return `
+                <div class="bg-white/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">
+                        <i class="fa-regular fa-user"></i>
+                      </span>
+                      <span class="font-bold text-slate-800">${escapeHtml(r.author)}</span>
+                      <span class="text-slate-400">${escapeHtml(r.createdAt)}${r.editedAt ? ` (edited ${escapeHtml(r.editedAt)})` : ""}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="toggleReplyUpvote(${q.id}, ${r.id})" title="Upvote helpful reply" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] font-bold transition ${upvotedReplyIds.has(r.id) ? "bg-teal-700 text-white border-teal-700" : "bg-slate-50 text-slate-600 border-slate-200 hover:border-teal-400 hover:text-teal-700"}">
+                        <i class="fa-${upvotedReplyIds.has(r.id) ? "solid" : "regular"} fa-thumbs-up"></i>
+                        <span>${Number(r.upvotes) || 0}</span>
+                      </button>
+                      ${!isEditing ? `<button onclick="startEditReply(${q.id}, ${r.id})" class="text-teal-700 hover:text-teal-900 font-semibold text-xs">Edit</button>` : ""}
+                      ${isInstructor ? `<button onclick="deleteReply(${q.id}, ${r.id})" title="Delete peer reply" class="text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition"><i class="fa-regular fa-trash-can text-xs"></i></button>` : ""}
+                    </div>
+                  </div>
+                  ${isEditing ? `
+                    <div class="space-y-2 pt-1.5">
+                      <textarea id="edit-reply-${r.id}" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500/40">${escapeHtml(r.text)}</textarea>
+                      <div class="flex gap-2 justify-end">
+                        <button onclick="cancelEditReply()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600">Cancel</button>
+                        <button onclick="saveEditReply(${q.id}, ${r.id})" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-800 text-white">Save Changes</button>
+                      </div>
+                    </div>
+                  ` : `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line pl-8">${escapeHtml(r.text)}</p>`}
+                  ${r.attachment ? `<div class="pl-8 pt-1">${renderAttachment(r.attachment)}</div>` : ""}
+                </div>`;
+            }).join("")}
+
+            <form onsubmit="addReply(event, ${q.id})" class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+              <textarea id="reply-text-${q.id}" rows="2" required placeholder="Know the answer or have a helpful hint? Reply here..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer">
+                    <input id="reply-anon-${q.id}" type="checkbox" checked class="rounded accent-teal-700" onchange="document.getElementById('reply-author-${q.id}').disabled = this.checked; if (this.checked) document.getElementById('reply-author-${q.id}').value = '';" /> Anonymous
+                  </label>
+                  <input id="reply-author-${q.id}" type="text" placeholder="Your name (if shown)" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs disabled:opacity-50 disabled:bg-slate-100 w-36 sm:w-44 focus:outline-none focus:ring-2 focus:ring-teal-500/40" disabled />
+                  <label class="inline-flex items-center gap-1.5 text-xs text-teal-700 font-semibold cursor-pointer hover:underline">
+                    <i class="fa-solid fa-paperclip"></i> Attach File
+                    <input type="file" class="hidden" accept=".pdf,.doc,.docx,.xlsx,.csv,.png,.jpg,.jpeg" onchange="handleReplyFile(${q.id}, this)" />
+                  </label>
+                  ${replyFiles[q.id] ? `
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full">
+                      ${escapeHtml(replyFiles[q.id])}
+                      <button type="button" onclick="clearReplyFile(${q.id})" class="hover:text-rose-600 font-bold">&times;</button>
+                    </span>
+                  ` : ""}
+                </div>
+                <button type="submit" class="bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
+                  Send Reply
+                </button>
+              </div>
+            </form>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderFeed();
+    });
+
+    document.getElementById("qFile").addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      document.getElementById("qFileLabel").textContent = f ? `Attached: ${f.name}` : "Click to attach PDF, Excel, CSV, or image";
+    });
+
+    const askModal = document.getElementById("askModal");
+    document.getElementById("askBtn").onclick = () => askModal.classList.remove("hidden");
+    document.getElementById("closeAskModal").onclick = () => askModal.classList.add("hidden");
+    document.getElementById("cancelAskBtn").onclick = () => askModal.classList.add("hidden");
+
+    document.getElementById("qAnon").addEventListener("change", e => {
+      document.getElementById("qAuthor").disabled = e.target.checked;
+    });
+
+    document.getElementById("askForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fileInput = document.getElementById("qFile");
+      const isAnon = document.getElementById("qAnon").checked;
+      const email = document.getElementById("qEmail").value.trim();
+      let filePayload = null;
+      if (fileInput.files && fileInput.files[0]) {
+        showToast("Uploading attachment to Google Drive...", "info");
+        filePayload = await readFileAsBase64(fileInput.files[0]);
+      }
+
+      const newQ = {
+        id: Date.now(),
+        category: document.getElementById("qCategory").value,
+        title: document.getElementById("qTitle").value.trim(),
+        body: document.getElementById("qBody").value.trim(),
+        author: isAnon ? "Anonymous Student" : (document.getElementById("qAuthor").value.trim() || "Student"),
+        email,
+        hasEmail: !!email,
+        createdAt: nowTimestamp(),
+        attachment: filePayload ? { name: filePayload.name, url: null } : null,
+        upvotes: 0,
+        feedback: null,
+        replies: []
+      };
+      questions.unshift(newQ);
+      e.target.reset();
+      document.getElementById("qAnon").checked = true;
+      document.getElementById("qAuthor").disabled = true;
+      document.getElementById("qFileLabel").textContent = "Click to attach PDF, Excel, CSV, or image";
+      askModal.classList.add("hidden");
+      showToast(`Email sent to Instructor: New question in ${newQ.category}.`, "email");
+      showMotivationPopup();
+      updateStats();
+      renderCategories();
+      renderFeed();
+      await sendToSheet({ action: "addQuestion", question: newQ, file: filePayload });
+      if (filePayload) setTimeout(loadQuestionsFromSheet, 1800);
+    });
+
+    const passcodeModal = document.getElementById("passcodeModal");
+    document.getElementById("instructorBtn").onclick = () => {
+      if (isInstructor) {
+        isInstructor = false;
+        instructorPasscode = "";
+        document.getElementById("instructorBanner").classList.add("hidden");
+        document.getElementById("instructorBtnText").textContent = "Instructor";
+        document.getElementById("instructorIcon").className = "fa-solid fa-lock text-teal-700 text-xs";
+        showToast("Switched back to Student View.", "info");
+        renderFeed();
+      } else {
+        document.getElementById("passcodeError").classList.add("hidden");
+        document.getElementById("passcodeInput").value = "";
+        passcodeModal.classList.remove("hidden");
+      }
+    };
+    document.getElementById("closePasscodeModal").onclick = () => passcodeModal.classList.add("hidden");
+    document.getElementById("cancelPasscodeBtn").onclick = () => passcodeModal.classList.add("hidden");
+
+    document.getElementById("passcodeForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const inputVal = document.getElementById("passcodeInput").value;
+      const errEl = document.getElementById("passcodeError");
+      const btn = e.target.querySelector('button[type="submit"]');
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "verifyPasscode", passcode: inputVal })
+        });
+        const result = await res.json();
+        if (result.ok) {
+          instructorPasscode = inputVal;
+          isInstructor = true;
+          passcodeModal.classList.add("hidden");
+          document.getElementById("instructorBanner").classList.remove("hidden");
+          document.getElementById("instructorBtnText").textContent = "Exit Instructor";
+          document.getElementById("instructorIcon").className = "fa-solid fa-lock-open text-amber-600 text-xs";
+          showToast("Instructor Mode unlocked.", "success");
+          renderFeed();
+        } else {
+          errEl.classList.remove("hidden");
+        }
+      } catch (err) {
+        showToast("Could not verify passcode. Check Apps Script deployment.", "info");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock";
+      }
+    });
+
+    // Init
+    loadQuestionsFromSheet();
+  </script>
+</body>
+</html>
